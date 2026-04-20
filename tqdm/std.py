@@ -372,14 +372,6 @@ class tqdm(Comparable):
         Formats a number (greater than unity) with SI Order of Magnitude
         prefixes.
 
-        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
-        instead of SI decimal prefixes (K, M, G, ...) to follow the
-        IEC 80000-13 standard for binary multiples.
-
-        In computing contexts, the kilo prefix is capitalised ('K')
-        for consistency with other metric prefixes (M, G, T, P, E, Z)
-        and the JEDEC memory standard (JEDEC 100B.01).
-
         Parameters
         ----------
         num  : float
@@ -388,17 +380,13 @@ class tqdm(Comparable):
             Post-postfix [default: ''].
         divisor  : float, optional
             Divisor between prefixes [default: 1000].
-            If 1024, IEC binary prefixes are used automatically.
 
         Returns
         -------
         out  : str
-            Number with Order of Magnitude SI/IEC unit postfix.
+            Number with Order of Magnitude SI unit postfix.
         """
-        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
-                     if divisor == 1024 else
-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
-        for unit in prefixes:
+        for unit in ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z']:
             if abs(num) < 999.5:
                 if abs(num) < 99.95:
                     if abs(num) < 9.995:
@@ -406,7 +394,7 @@ class tqdm(Comparable):
                     return f'{num:2.1f}{unit}{suffix}'
                 return f'{num:3.0f}{unit}{suffix}'
             num /= divisor
-        return f'{num:3.1f}Yi{suffix}' if divisor == 1024 else f'{num:3.1f}Y{suffix}'
+        return f'{num:3.1f}Y{suffix}'
 
     @staticmethod
     def format_interval(t):
