@@ -1,0 +1,61 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-sonnet-4.6_se5ci51i/repo  (read & edit files here)
+- Docker container: bugbash-ed2551c4  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading tqdm to the latest version, I noticed the progress bar output looks different when displaying large numbers. Specifically, the abbreviation for thousands changed — it used to show a lowercase letter (like "1.23k") and now it shows an uppercase one (like "1.23K").
+
+I have a data pipeline that processes millions of records and I use tqdm with unit_scale enabled to get nice human-readable counts. After the upgrade, my downstream monitoring dashboard started throwing parsing errors because it expects the old format. Here's roughly what I'm doing:
+
+```python
+from tqdm import tqdm
+import time
+
+for item in tqdm(range(5000), unit_scale=True):
+    time.sleep(0.001)
+```
+
+Before the upgrade, this would show something like `5.00k` for the total, and now it shows `5.00K`. The other prefixes (M, G, T) seem unchanged since they were already uppercase.
+
+I'm not sure if this was an intentional change or a side effect of something else. Maybe a dependency update changed some locale or encoding behavior? Or maybe it's related to Python version differences — I recently also upgraded from 3.9 to 3.11, so it could be either.
+
+This is breaking our automated log parsing that extracts throughput numbers from tqdm output. We match on patterns like `[0-9.]+k` to detect kilo-scale values, and that no longer works.
+
+Environment:
+- Ubuntu 22.04
+- Python 3.11
+- tqdm installed via pip
+
+Would appreciate knowing if this is intentional so I can update my parsers, or if it's a regression that will be fixed.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ed2551c4 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-sonnet-4.6_se5ci51i/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ed2551c4 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-sonnet-4.6_se5ci51i/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-sonnet-4.6_se5ci51i/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ed2551c4 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-sonnet-4.6_se5ci51i/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

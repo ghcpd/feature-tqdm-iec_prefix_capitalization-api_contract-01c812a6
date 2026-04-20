@@ -373,12 +373,8 @@ class tqdm(Comparable):
         prefixes.
 
         When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
-        instead of SI decimal prefixes (K, M, G, ...) to follow the
+        instead of SI decimal prefixes (k, M, G, ...) to follow the
         IEC 80000-13 standard for binary multiples.
-
-        In computing contexts, the kilo prefix is capitalised ('K')
-        for consistency with other metric prefixes (M, G, T, P, E, Z)
-        and the JEDEC memory standard (JEDEC 100B.01).
 
         Parameters
         ----------
@@ -397,7 +393,7 @@ class tqdm(Comparable):
         """
         prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
                      if divisor == 1024 else
-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+                     ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z'])
         for unit in prefixes:
             if abs(num) < 999.5:
                 if abs(num) < 99.95:
