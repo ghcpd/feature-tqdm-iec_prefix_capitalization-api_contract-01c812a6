@@ -1,0 +1,1371 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `c3c45ad4-77c4-4908-8f01-3dd597f5e3f6`  
+> - **Started:** 4/20/2026, 7:49:24 AM  
+> - **Duration:** 2m 0s  
+> - **Exported:** 4/20/2026, 7:51:24 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_497f5a3d.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and checking the repo state so I can make the right change directly.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_497f5a3d.txt.**
+
+/tmp/prompt_497f5a3d.txt
+
+<details>
+<summary>62 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: tqdm/tqdm
+7. - Local repo: /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo  (read & edit files here)
+8. - Docker container: bugbash-24a8248d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading tqdm to the latest version, I noticed the progress bar output looks different when displaying large numbers. Specifically, the abbreviation for thousands changed — it used to show a lowercase letter (like "1.23k") and now it shows an uppercase one (like "1.23K").
+12. 
+13. I have a data pipeline that processes millions of records and I use tqdm with unit_scale enabled to get nice human-readable counts. After the upgrade, my downstream monitoring dashboard started throwing parsing errors because it expects the old format. Here's roughly what I'm doing:
+14. 
+15. ```python
+16. from tqdm import tqdm
+17. import time
+18. 
+19. for item in tqdm(range(5000), unit_scale=True):
+20.     time.sleep(0.001)
+21. ```
+22. 
+23. Before the upgrade, this would show something like `5.00k` for the total, and now it shows `5.00K`. The other prefixes (M, G, T) seem unchanged since they were already uppercase.
+24. 
+25. I'm not sure if this was an intentional change or a side effect of something else. Maybe a dependency update changed some locale or encoding behavior? Or maybe it's related to Python version differences — I recently also upgraded from 3.9 to 3.11, so it could be either.
+26. 
+27. This is breaking our automated log parsing that extracts throughput numbers from tqdm output. We match on patterns like `[0-9.]+k` to detect kilo-scale values, and that no longer works.
+28. 
+29. Environment:
+30. - Ubuntu 22.04
+31. - Python 3.11
+32. - tqdm installed via pip
+33. 
+34. Would appreciate knowing if this is intentional so I can update my parsers, or if it's a regression that will be fixed.
+35. 
+36. ## Setup (if needed)
+37. ```bash
+38. docker exec bugbash-24a8248d bash -c "cd /repo && pip install -e ."
+39. ```
+40. 
+41. ## Testing
+42. Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo are immediately visible
+43. in the container. No sync step is needed.
+44. ```bash
+45. docker exec bugbash-24a8248d bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs"
+46. ```
+47. 
+48. ## Workflow
+49. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo.
+50.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+51. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+52. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo.
+53. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+54.    docker exec bugbash-24a8248d bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs"
+55. 5. **Iterate** until all tests pass.
+56. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo && git diff` to output the final patch.
+57. 
+58. IMPORTANT:
+59. - Only modify files necessary to fix the bug.
+60. - Do NOT refactor or change unrelated code.
+61. - Ensure ALL existing tests still pass.
+62.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Check git status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I found the issue brief: this looks like a regression in SI-prefix formatting, likely isolated to the human-readable number formatter rather than locale or Python version behavior. I’m tracing that path in the source now.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "si|unit_scale|format_meter|format_sizeof|prefix",
+  "path": "/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (45.2 KB). Saved to: /tmp/copilot-tool-output-1776671384404-5rad4c.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:12:    BarColumn, Progress, ProgressColumn, Text, TimeElapsedColumn, TimeRemainingColumn, filesize)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:23:    def __init__(self, unit_scale=False, unit_divisor=1000):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:24:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. """
+2. Customisable progressbar decorator for iterators.
+3. Includes a default `range` iterator printing to `stderr`.
+4. 
+5. Usage:
+6. >>> from tqdm import trange, tqdm
+7. >>> for i in trange(10):
+8. ...     ...
+9. """
+10. import sys
+11. from collections import OrderedDict, defaultdict
+12. from contextlib import contextmanager
+13. from datetime import datetime, timedelta, timezone
+14. from numbers import Number
+15. from time import time
+16. from warnings import warn
+17. from weakref import WeakSet
+18. 
+19. from ._monitor import TMonitor
+20. from .utils import (
+21.     CallbackIOWrapper, Comparable, DisableOnWriteError, FormatReplace, SimpleTextIOWrapper,
+22.     _is_ascii, _screen_shape_wrapper, _supports_unicode, _term_move_up, disp_len, disp_trim,
+23.     envwrap)
+24. 
+25. __author__ = "https://github.com/tqdm/tqdm#contributions"
+26. __all__ = ['tqdm', 'trange',
+27.            'TqdmTypeError', 'TqdmKeyError', 'TqdmWarning',
+28.            'TqdmExperimentalWarning', 'TqdmDeprecationWarning',
+29.            'TqdmMonitorWarning']
+30. 
+31. 
+32. class TqdmTypeError(TypeError):
+33.     pass
+34. 
+35. 
+36. class TqdmKeyError(KeyError):
+37.     pass
+38. 
+39. 
+40. class TqdmWarning(Warning):
+41.     """base class for all tqdm warnings.
+42. 
+43.     Used for non-external-code-breaking errors, such as garbled printing.
+44.     """
+45.     def __init__(self, msg, fp_write=None):  # noqa: B042
+46.         if fp_write is not None:
+47.             fp_write("\n" + self.__class__.__name__ + ": " + str(msg).rstrip() + '\n')
+48.         else:
+49.             super().__init__(msg)
+50. 
+51. 
+52. class TqdmExperimentalWarning(TqdmWarning, FutureWarning):
+53.     """beta feature, unstable API and behaviour"""
+54.     pass
+55. 
+56. 
+57. class TqdmDeprecationWarning(TqdmWarning, DeprecationWarning):
+58.     # not suppressed if raised
+59.     pass
+60. 
+61. 
+62. class TqdmMonitorWarning(TqdmWarning, RuntimeWarning):
+63.     """tqdm monitor errors which do not affect external functionality"""
+64.     pass
+65. 
+66. 
+67. def TRLock(*args, **kwargs):
+68.     """threading RLock"""
+69.     try:
+70.         from threading import RLock
+71.         return RLock(*args, **kwargs)
+72.     except (ImportError, OSError):  # pragma: no cover
+73.         pass
+74. 
+75. 
+76. class TqdmDefaultWriteLock:
+77.     """
+78.     Provide a default write lock for thread and multiprocessing safety.
+79.     Works only on platforms supporting `fork` (so Windows is excluded).
+80.     You must initialise a `tqdm` or `TqdmDefaultWriteLock` instance
+81.     before forking in order for the write lock to work.
+82.     On Windows, you need to supply the lock from the parent to the children as
+83.     an argument to joblib or the parallelism lib you use.
+84.     """
+85.     # global thread lock so no setup required for multithreading.
+86.     # NB: Do not create multiprocessing lock as it sets the multiprocessing
+87.     # context, disallowing `spawn()`/`forkserver()`
+88.     th_lock = TRLock()
+89. 
+90.     def __init__(self):
+91.         # Create global parallelism locks to avoid racing issues with parallel
+92.         # bars works only if fork available (Linux/MacOSX, but not Windows)
+93.         cls = type(self)
+94.         root_lock = cls.th_lock
+95.         if root_lock is not None:
+96.             root_lock.acquire()
+97.         cls.create_mp_lock()
+98.         self.locks = [lk for lk in [cls.mp_lock, cls.th_lock] if lk is not None]
+99.         if root_lock is not None:
+100.             root_lock.release()
+101. 
+102.     def acquire(self, *a, **k):
+103.         for lock in self.locks:
+104.             lock.acquire(*a, **k)
+105. 
+106.     def release(self):
+107.         for lock in self.locks[::-1]:  # Release in inverse order of acquisition
+108.             lock.release()
+109. 
+110.     def __enter__(self):
+111.         self.acquire()
+112. 
+113.     def __exit__(self, *exc):
+114.         self.release()
+115. 
+116.     @classmethod
+117.     def create_mp_lock(cls):
+118.         if not hasattr(cls, 'mp_lock'):
+119.             try:
+120.                 from multiprocessing import RLock
+121.                 cls.mp_lock = RLock()
+122.             except (ImportError, OSError):  # pragma: no cover
+123.                 cls.mp_lock = None
+124. 
+125.     @classmethod
+126.     def create_th_lock(cls):
+127.         assert hasattr(cls, 'th_lock')
+128.         warn("create_th_lock not needed anymore", TqdmDeprecationWarning, stacklevel=2)
+129. 
+130. 
+131. class Bar:
+132.     """
+133.     `str.format`-able bar with format specifiers: `[width][type]`
+134. 
+135.     - `width`
+136.       + unspecified (default): use `self.default_len`
+137.       + `int >= 0`: overrides `self.default_len`
+138.       + `int < 0`: subtract from `self.default_len`
+139.     - `type`
+140.       + `a`: ascii (`charset=self.ASCII` override)
+141.       + `u`: unicode (`charset=self.UTF` override)
+142.       + `b`: blank (`charset="  "` override)
+143.     """
+144.     ASCII = " 123456789#"
+145.     UTF = " " + ''.join(map(chr, range(0x258F, 0x2587, -1)))
+146.     BLANK = "  "
+147.     COLOUR_RESET = '\x1b[0m'
+148.     COLOUR_RGB = '\x1b[38;2;%d;%d;%dm'
+149.     COLOURS = {'BLACK': '\x1b[30m', 'RED': '\x1b[31m', 'GREEN': '\x1b[32m',
+150.                'YELLOW': '\x1b[33m', 'BLUE': '\x1b[34m', 'MAGENTA': '\x1b[35m',
+151.                'CYAN': '\x1b[36m', 'WHITE': '\x1b[37m'}
+152. 
+153.     def __init__(self, frac, default_len=10, charset=UTF, colour=None):
+154.         if not 0 <= frac <= 1:
+155.             warn("clamping frac to range [0, 1]", TqdmWarning, stacklevel=2)
+156.             frac = max(0, min(1, frac))
+157.         assert default_len > 0
+158.         self.frac = frac
+159.         self.default_len = default_len
+160.         self.charset = charset
+161.         self.colour = colour
+162. 
+163.     @property
+164.     def colour(self):
+165.         return self._colour
+166. 
+167.     @colour.setter
+168.     def colour(self, value):
+169.         if not value:
+170.             self._colour = None
+171.             return
+172.         try:
+173.             if value.upper() in self.COLOURS:
+174.                 self._colour = self.COLOURS[value.upper()]
+175.             elif value[0] == '#' and len(value) == 7:
+176.                 self._colour = self.COLOUR_RGB % tuple(
+177.                     int(i, 16) for i in (value[1:3], value[3:5], value[5:7]))
+178.             else:
+179.                 raise KeyError
+180.         except (KeyError, AttributeError):
+181.             warn(f"Unknown colour ({value}); valid choices:"
+182.                  f" [hex (#00ff00), {', '.join(self.COLOURS)}]", TqdmWarning, stacklevel=2)
+183.             self._colour = None
+184. 
+185.     def __format__(self, format_spec):
+186.         if format_spec:
+187.             _type = format_spec[-1].lower()
+188.             try:
+189.                 charset = {'a': self.ASCII, 'u': self.UTF, 'b': self.BLANK}[_type]
+190.             except KeyError:
+191.                 charset = self.charset
+192.             else:
+193.                 format_spec = format_spec[:-1]
+194.             if format_spec:
+195.                 N_BARS = int(format_spec)
+196.                 if N_BARS < 0:
+197.                     N_BARS += self.default_len
+198.             else:
+199.                 N_BARS = self.default_len
+200.         else:
+201.             charset = self.charset
+202.             N_BARS = self.default_len
+203. 
+204.         nsyms = len(charset) - 1
+205.         bar_length, frac_bar_length = divmod(int(self.frac * N_BARS * nsyms), nsyms)
+206. 
+207.         res = charset[-1] * bar_length
+208.         if bar_length < N_BARS:  # whitespace padding
+209.             res = res + charset[frac_bar_length] + charset[0] * (N_BARS - bar_length - 1)
+210.         return self.colour + res + self.COLOUR_RESET if self.colour else res
+211. 
+212. 
+213. class EMA:
+214.     """
+215.     Exponential moving average: smoothing to give progressively lower
+216.     weights to older values.
+217. 
+218.     Parameters
+219.     ----------
+220.     smoothing  : float, optional
+221.         Smoothing factor in range [0, 1], [default: 0.3].
+222.         Increase to give more weight to recent values.
+223.         Ranges from 0 (yields old value) to 1 (yields new value).
+224.     """
+225.     def __init__(self, smoothing=0.3):
+226.         self.alpha = smoothing
+227.         self.last = 0
+228.         self.calls = 0
+229. 
+230.     def __call__(self, x=None):
+231.         """
+232.         Parameters
+233.         ----------
+234.         x  : float
+235.             New value to include in EMA.
+236.         """
+237.         beta = 1 - self.alpha
+238.         if x is not None:
+239.             self.last = self.alpha * x + beta * self.last
+240.             self.calls += 1
+241.         return self.last / (1 - beta ** self.calls) if self.calls else self.last
+242. 
+243. 
+244. class tqdm(Comparable):
+245.     """
+246.     Decorate an iterable object, returning an iterator which acts exactly
+247.     like the original iterable, but prints a dynamically updating
+248.     progressbar every time a value is requested.
+249. 
+250.     Parameters
+251.     ----------
+252.     iterable  : iterable, optional
+253.         Iterable to decorate with a progressbar.
+254.         Leave blank to manually manage the updates.
+255.     desc  : str, optional
+256.         Prefix for the progressbar.
+257.     total  : int or float, optional
+258.         The number of expected iterations. If unspecified,
+259.         len(iterable) is used if possible. If float("inf") or as a last
+260.         resort, only basic progress statistics are displayed
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests**
+
+$ docker exec bugbash-24a8248d bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs'
+
+<details>
+<summary>29 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 2 items
+
+tests/tests_tqdm.py::test_format_meter FAILED
+
+=================================== FAILURES ===================================
+______________________________ test_format_meter _______________________________
+tests/tests_tqdm.py:218: in test_format_meter
+    assert format_meter(100000, 1000, 13, unit_scale=True,
+E   AssertionError: assert '100KiB [00:13, 7.69KiB/s]' == '100kiB [00:13, 7.69kiB/s]'
+E     
+E     - 100kiB [00:13, 7.69kiB/s]
+E     ?    ^               ^
+E     + 100KiB [00:13, 7.69KiB/s]
+E     ?    ^               ^
+============================== slowest durations ===============================
+0.00s call     tests/tests_tqdm.py::test_format_meter
+0.00s setup    tests/tests_tqdm.py::test_format_meter
+0.00s teardown tests/tests_tqdm.py::test_format_meter
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.29s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+The failure confirms it’s in the shared size-prefix formatter: both decimal `k` and IEC `Ki` now come out capitalized at the first prefix step. I’m narrowing to the exact formatting branch and patching only that behavior.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def format_sizeof|format_sizeof\\(|SI|IEC|unit_divisor|prefixes|unit_scale",
+  "path": "/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py",
+  "output_mode": "content",
+  "-n": true,
+  "-C": 4,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (32.0 KB). Saved to: /tmp/copilot-tool-output-1776671391784-0ule52.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-299-        [default: False]. If set to None, disable on non-TTY.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-300-    unit  : str, optional
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-301-        String that will be used to define the unit of each iteration
+/tmp/b
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "format_sizeof\\(",
+  "path": "/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "-C": 2,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>20 lines</summary>
+
+```
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-368-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-369-    @staticmethod
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:370:    def format_sizeof(num, suffix='', divisor=1000):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-371-        """
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-372-        Formats a number (greater than unity) with SI Order of Magnitude
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-564-        inv_rate = 1 / rate if rate else None
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-565-        format_sizeof = tqdm.format_sizeof
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:566:        rate_noinv_fmt = ((format_sizeof(rate) if unit_scale else f'{rate:5.2f}')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-567-                          if rate else '?') + unit + '/s'
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-568-        rate_inv_fmt = (
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:569:            (format_sizeof(inv_rate) if unit_scale else f'{inv_rate:5.2f}')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-570-            if inv_rate else '?') + 's/' + unit
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-571-        rate_fmt = rate_inv_fmt if inv_rate and inv_rate > 1 else rate_noinv_fmt
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-572-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-573-        if unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:574:            n_fmt = format_sizeof(n, divisor=unit_divisor)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:575:            total_fmt = format_sizeof(total, divisor=unit_divisor) if total is not None else '?'
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-576-        else:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-577-            n_fmt = str(n)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py (lines 360-430)
+
+<details>
+<summary>71 lines</summary>
+
+```
+360.     Returns
+361.     -------
+362.     out  : decorated iterator.
+363.     """
+364. 
+365.     monitor_interval = 10  # set to 0 to disable the thread
+366.     monitor = None
+367.     _instances = WeakSet()
+368. 
+369.     @staticmethod
+370.     def format_sizeof(num, suffix='', divisor=1000):
+371.         """
+372.         Formats a number (greater than unity) with SI Order of Magnitude
+373.         prefixes.
+374. 
+375.         When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+376.         instead of SI decimal prefixes (K, M, G, ...) to follow the
+377.         IEC 80000-13 standard for binary multiples.
+378. 
+379.         In computing contexts, the kilo prefix is capitalised ('K')
+380.         for consistency with other metric prefixes (M, G, T, P, E, Z)
+381.         and the JEDEC memory standard (JEDEC 100B.01).
+382. 
+383.         Parameters
+384.         ----------
+385.         num  : float
+386.             Number ( >= 1) to format.
+387.         suffix  : str, optional
+388.             Post-postfix [default: ''].
+389.         divisor  : float, optional
+390.             Divisor between prefixes [default: 1000].
+391.             If 1024, IEC binary prefixes are used automatically.
+392. 
+393.         Returns
+394.         -------
+395.         out  : str
+396.             Number with Order of Magnitude SI/IEC unit postfix.
+397.         """
+398.         prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+399.                      if divisor == 1024 else
+400.                      ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+401.         for unit in prefixes:
+402.             if abs(num) < 999.5:
+403.                 if abs(num) < 99.95:
+404.                     if abs(num) < 9.995:
+405.                         return f'{num:1.2f}{unit}{suffix}'
+406.                     return f'{num:2.1f}{unit}{suffix}'
+407.                 return f'{num:3.0f}{unit}{suffix}'
+408.             num /= divisor
+409.         return f'{num:3.1f}Yi{suffix}' if divisor == 1024 else f'{num:3.1f}Y{suffix}'
+410. 
+411.     @staticmethod
+412.     def format_interval(t):
+413.         """
+414.         Formats a number of seconds as a clock time, [H:]MM:SS
+415. 
+416.         Parameters
+417.         ----------
+418.         t  : int
+419.             Number of seconds.
+420. 
+421.         Returns
+422.         -------
+423.         out  : str
+424.             [H:]MM:SS
+425.         """
+426.         sign = '-' if t < 0 else ''
+427.         mins, s = divmod(abs(int(t)), 60)
+428.         h, m = divmod(mins, 60)
+429.         return f'{sign}{h:d}:{m:02d}:{s:02d}' if h else f'{sign}{m:02d}:{s:02d}'
+430.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `bash`
+
+**Show format_sizeof block**
+
+$ sed -n '360,430p' /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py
+
+<details>
+<summary>62 lines</summary>
+
+```
+Returns
+    -------
+    out  : decorated iterator.
+    """
+
+    monitor_interval = 10  # set to 0 to disable the thread
+    monitor = None
+    _instances = WeakSet()
+
+    @staticmethod
+    def format_sizeof(num, suffix='', divisor=1000):
+        """
+        Formats a number (greater than unity) with SI Order of Magnitude
+        prefixes.
+
+        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+        instead of SI decimal prefixes (K, M, G, ...) to follow the
+        IEC 80000-13 standard for binary multiples.
+
+        In computing contexts, the kilo prefix is capitalised ('K')
+        for consistency with other metric prefixes (M, G, T, P, E, Z)
+        and the JEDEC memory standard (JEDEC 100B.01).
+
+        Parameters
+        ----------
+        num  : float
+            Number ( >= 1) to format.
+        suffix  : str, optional
+            Post-postfix [default: ''].
+        divisor  : float, optional
+            Divisor between prefixes [default: 1000].
+            If 1024, IEC binary prefixes are used automatically.
+
+        Returns
+        -------
+        out  : str
+            Number with Order of Magnitude SI/IEC unit postfix.
+        """
+        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+                     if divisor == 1024 else
+                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+        for unit in prefixes:
+            if abs(num) < 999.5:
+                if abs(num) < 99.95:
+                    if abs(num) < 9.995:
+                        return f'{num:1.2f}{unit}{suffix}'
+                    return f'{num:2.1f}{unit}{suffix}'
+                return f'{num:3.0f}{unit}{suffix}'
+            num /= divisor
+        return f'{num:3.1f}Yi{suffix}' if divisor == 1024 else f'{num:3.1f}Y{suffix}'
+
+    @staticmethod
+    def format_interval(t):
+        """
+        Formats a number of seconds as a clock time, [H:]MM:SS
+
+        Parameters
+        ----------
+        t  : int
+            Number of seconds.
+
+        Returns
+        -------
+        out  : str
+            [H:]MM:SS
+        """
+        sign = '-' if t < 0 else ''
+        mins, s = divmod(abs(int(t)), 60)
+        h, m = divmod(mins, 60)
+        return f'{sign}{h:d}:{m:02d}:{s:02d}' if h else f'{sign}{m:02d}:{s:02d}'
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### 💬 Copilot
+
+I found the regression: `format_sizeof()` was explicitly changed to emit `K`/`Ki`, including a new docstring rationale. That changed the public output contract for `unit_scale`, so I’m reverting just that first-prefix capitalization.
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Ki|\\bK\\b|capitalis|capitaliz|JEDEC|80000-13",
+  "path": "/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo",
+  "output_mode": "content",
+  "glob": "*.{py,rst,md}",
+  "-n": true,
+  "-C": 2,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>64 lines</summary>
+
+```
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-8-> transferred so far, a block size in bytes, and the total size of the file.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-9-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py:10:Supports IEC binary prefixes (KiB, MiB, GiB) for proper binary unit
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-11-display when tracking byte-based downloads (unit_divisor=1024).
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py:12:Uses JEDEC-style uppercase 'K' for kilo prefix in computing contexts
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-13-for consistency with other metric prefixes (M, G, T, P, E, Z).
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-14-
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-41-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-42-    When used with unit='B', unit_scale=True, and unit_divisor=1024,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py:43:    progress will be displayed with IEC binary prefixes (KiB, MiB, GiB).
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-44-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-45-    Example
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-79-    When instantiated with unit='B', unit_scale=True, and unit_divisor=1024,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-80-    download progress is displayed with proper IEC binary prefixes
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py:81:    (KiB, MiB, GiB) following the IEC 80000-13 standard.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-82-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/examples/tqdm_wget.py-83-    Inspired by [twine#242](https://github.com/pypa/twine/pull/242),
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-33-            unit, suffix = filesize.pick_unit_and_suffix(
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-34-                total,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:35:                ["", "K", "M", "G", "T", "P", "E", "Z", "Y"],
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-36-                self.unit_divisor,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-37-            )
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-60-            unit, suffix = filesize.pick_unit_and_suffix(
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-61-                speed,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:62:                ["", "K", "M", "G", "T", "P", "E", "Z", "Y"],
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-63-                self.unit_divisor,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-64-            )
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-10-    np = importorskip('numpy')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-11-    try:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py:12:        import keras as K
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-13-    except ImportError:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py:14:        K = importorskip('tensorflow.keras')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-15-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-16-    # 1D autoencoder
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-17-    dtype = np.float32
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py:18:    model = K.models.Sequential([
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py:19:        K.layers.InputLayer((1, 1), dtype=dtype), K.layers.Conv1D(1, 1)])
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-20-    model.compile("adam", "mse")
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tests/tests_keras.py-21-    x = np.random.rand(100, 1, 1).astype(dtype)
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-373-        prefixes.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-374-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:375:        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:376:        instead of SI decimal prefixes (K, M, G, ...) to follow the
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:377:        IEC 80000-13 standard for binary multiples.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-378-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:379:        In computing contexts, the kilo prefix is capitalised ('K')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-380-        for consistency with other metric prefixes (M, G, T, P, E, Z)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:381:        and the JEDEC memory standard (JEDEC 100B.01).
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-382-
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-383-        Parameters
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-396-            Number with Order of Magnitude SI/IEC unit postfix.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-397-        """
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:398:        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-399-                     if divisor == 1024 else
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py:400:                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-401-        for unit in prefixes:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py-402-            if abs(num) < 999.5:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Check current std.py diff**
+
+$ git --no-pager diff -- tqdm/std.py
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+There’s one more place with the same capitalization choice in the Rich progress backend. I’m checking whether it should be kept aligned so the output contract stays consistent across tqdm frontends.
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. """
+2. `rich.progress` decorator for iterators.
+3. 
+4. Usage:
+5. >>> from tqdm.rich import trange, tqdm
+6. >>> for i in trange(10):
+7. ...     ...
+8. """
+9. from warnings import warn
+10. 
+11. from rich.progress import (
+12.     BarColumn, Progress, ProgressColumn, Text, TimeElapsedColumn, TimeRemainingColumn, filesize)
+13. 
+14. from .std import TqdmExperimentalWarning
+15. from .std import tqdm as std_tqdm
+16. 
+17. __author__ = {"github.com/": ["casperdcl"]}
+18. __all__ = ['tqdm_rich', 'trrange', 'tqdm', 'trange']
+19. 
+20. 
+21. class FractionColumn(ProgressColumn):
+22.     """Renders completed/total, e.g. '0.5/2.3 G'."""
+23.     def __init__(self, unit_scale=False, unit_divisor=1000):
+24.         self.unit_scale = unit_scale
+25.         self.unit_divisor = unit_divisor
+26.         super().__init__()
+27. 
+28.     def render(self, task):
+29.         """Calculate common unit for completed and total."""
+30.         completed = int(task.completed)
+31.         total = int(task.total)
+32.         if self.unit_scale:
+33.             unit, suffix = filesize.pick_unit_and_suffix(
+34.                 total,
+35.                 ["", "K", "M", "G", "T", "P", "E", "Z", "Y"],
+36.                 self.unit_divisor,
+37.             )
+38.         else:
+39.             unit, suffix = filesize.pick_unit_and_suffix(total, [""], 1)
+40.         precision = 0 if unit == 1 else 1
+41.         return Text(
+42.             f"{completed/unit:,.{precision}f}/{total/unit:,.{precision}f} {suffix}",
+43.             style="progress.download")
+44. 
+45. 
+46. class RateColumn(ProgressColumn):
+47.     """Renders human readable transfer speed."""
+48.     def __init__(self, unit="", unit_scale=False, unit_divisor=1000):
+49.         self.unit = unit
+50.         self.unit_scale = unit_scale
+51.         self.unit_divisor = unit_divisor
+52.         super().__init__()
+53. 
+54.     def render(self, task):
+55.         """Show data transfer speed."""
+56.         speed = task.speed
+57.         if speed is None:
+58.             return Text(f"? {self.unit}/s", style="progress.data.speed")
+59.         if self.unit_scale:
+60.             unit, suffix = filesize.pick_unit_and_suffix(
+61.                 speed,
+62.                 ["", "K", "M", "G", "T", "P", "E", "Z", "Y"],
+63.                 self.unit_divisor,
+64.             )
+65.         else:
+66.             unit, suffix = filesize.pick_unit_and_suffix(speed, [""], 1)
+67.         precision = 0 if unit == 1 else 1
+68.         return Text(f"{speed/unit:,.{precision}f} {suffix}{self.unit}/s",
+69.                     style="progress.data.speed")
+70. 
+71. 
+72. class tqdm_rich(std_tqdm):  # pragma: no cover
+73.     """Experimental rich.progress GUI version of tqdm!"""
+74.     # TODO: @classmethod: write()?
+75.     def __init__(self, *args, **kwargs):
+76.         """
+77.         This class accepts the following parameters *in addition* to
+78.         the parameters accepted by `tqdm`.
+79. 
+80.         Parameters
+81.         ----------
+82.         progress  : tuple, optional
+83.             arguments for `rich.progress.Progress()`.
+84.         options  : dict, optional
+85.             keyword arguments for `rich.progress.Progress()`.
+86.         """
+87.         kwargs = kwargs.copy()
+88.         kwargs['gui'] = True
+89.         # convert disable = None to False
+90.         kwargs['disable'] = bool(kwargs.get('disable', False))
+91.         progress = kwargs.pop('progress', None)
+92.         options = kwargs.pop('options', {}).copy()
+93.         super().__init__(*args, **kwargs)
+94. 
+95.         if self.disable:
+96.             return
+97. 
+98.         warn("rich is experimental/alpha", TqdmExperimentalWarning, stacklevel=2)
+99.         d = self.format_dict
+100.         if progress is None:
+101.             progress = (
+102.                 "[progress.description]{task.description}"
+103.                 "[progress.percentage]{task.percentage:>4.0f}%",
+104.                 BarColumn(bar_width=None),
+105.                 FractionColumn(
+106.                     unit_scale=d['unit_scale'], unit_divisor=d['unit_divisor']),
+107.                 "[", TimeElapsedColumn(), "<", TimeRemainingColumn(),
+108.                 ",", RateColumn(unit=d['unit'], unit_scale=d['unit_scale'],
+109.                                 unit_divisor=d['unit_divisor']), "]"
+110.             )
+111.         options.setdefault('transient', not self.leave)
+112.         self._prog = Progress(*progress, **options)
+113.         self._prog.__enter__()
+114.         self._task_id = self._prog.add_task(self.desc or "", **d)
+115. 
+116.     def close(self):
+117.         if self.disable:
+118.             return
+119.         self.display()  # print 100%, vis #1306
+120.         super().close()
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "pick_unit_and_suffix\\(|\\[\"\", \"K\", \"M\", \"G\", \"T\", \"P\", \"E\", \"Z\", \"Y\"\\]",
+  "path": "/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "-C": 2,
+  "head_limit": 50
+}
+```
+
+</details>
+
+<details>
+<summary>23 lines</summary>
+
+```
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-31-        total = int(task.total)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-32-        if self.unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:33:            unit, suffix = filesize.pick_unit_and_suffix(
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-34-                total,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:35:                ["", "K", "M", "G", "T", "P", "E", "Z", "Y"],
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-36-                self.unit_divisor,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-37-            )
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-38-        else:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:39:            unit, suffix = filesize.pick_unit_and_suffix(total, [""], 1)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-40-        precision = 0 if unit == 1 else 1
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-41-        return Text(
+--
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-58-            return Text(f"? {self.unit}/s", style="progress.data.speed")
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-59-        if self.unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:60:            unit, suffix = filesize.pick_unit_and_suffix(
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-61-                speed,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:62:                ["", "K", "M", "G", "T", "P", "E", "Z", "Y"],
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-63-                self.unit_divisor,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-64-            )
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-65-        else:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py:66:            unit, suffix = filesize.pick_unit_and_suffix(speed, [""], 1)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-67-        precision = 0 if unit == 1 else 1
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/rich.py-68-        return Text(f"{speed/unit:,.{precision}f} {suffix}{self.unit}/s",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### 💬 Copilot
+
+I’m validating the Rich path before touching it, because its formatter may not handle IEC suffixes the same way as `tqdm.std`. If it can’t represent `ki` cleanly, I’ll keep this patch scoped to the confirmed regression point.
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `bash`
+
+**Inspect rich filesize helper**
+
+$ docker exec bugbash-24a8248d bash -lc 'cd /repo && python3 - <<"PY"
+from rich.progress import filesize
+import inspect
+print(inspect.getsource(filesize.pick_unit_and_suffix))
+print(filesize.pick_unit_and_suffix(5000, ["", "K", "M", "G", "T", "P", "E", "Z", "Y"], 1000))
+print(filesize.pick_unit_and_suffix(5000, ["", "K", "M", "G", "T", "P", "E", "Z", "Y"], 1024))
+PY'
+
+<details>
+<summary>10 lines</summary>
+
+```
+def pick_unit_and_suffix(size: int, suffixes: List[str], base: int) -> Tuple[int, str]:
+    """Pick a suffix and base for the given size."""
+    for i, suffix in enumerate(suffixes):
+        unit = base**i
+        if size < unit * base:
+            break
+    return unit, suffix
+
+(1000, 'K')
+(1024, 'K')
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `bash`
+
+**Check format_sizeof history**
+
+$ git --no-pager blame -L 370,400 -- tqdm/std.py
+
+<details>
+<summary>32 lines</summary>
+
+```
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 370)     def format_sizeof(num, suffix='', divisor=1000):
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 371)         """
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 372)         Formats a number (greater than unity) with SI Order of Magnitude
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 373)         prefixes.
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 374) 
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 375)         When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 376)         instead of SI decimal prefixes (K, M, G, ...) to follow the
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 377)         IEC 80000-13 standard for binary multiples.
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 378) 
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 379)         In computing contexts, the kilo prefix is capitalised ('K')
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 380)         for consistency with other metric prefixes (M, G, T, P, E, Z)
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 381)         and the JEDEC memory standard (JEDEC 100B.01).
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 382) 
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 383)         Parameters
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 384)         ----------
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 385)         num  : float
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 386)             Number ( >= 1) to format.
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 387)         suffix  : str, optional
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 388)             Post-postfix [default: ''].
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 389)         divisor  : float, optional
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 390)             Divisor between prefixes [default: 1000].
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 391)             If 1024, IEC binary prefixes are used automatically.
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 392) 
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 393)         Returns
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 394)         -------
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 395)         out  : str
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 396)             Number with Order of Magnitude SI/IEC unit postfix.
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 397)         """
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 398)         prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 399)                      if divisor == 1024 else
+^2285d3f (Copilot CLI 2026-04-20 07:49:04 +0000 400)                      ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the regression is local to `tqdm.std.format_sizeof()`. I’m reverting that output contract there, including the mismatched docstring, and then I’ll rerun the targeted tests and capture the final diff.
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py\n@@\n-        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)\n-        instead of SI decimal prefixes (K, M, G, ...) to follow the\n-        IEC 80000-13 standard for binary multiples.\n-\n-        In computing contexts, the kilo prefix is capitalised ('K')\n-        for consistency with other metric prefixes (M, G, T, P, E, Z)\n-        and the JEDEC memory standard (JEDEC 100B.01).\n+        When `divisor=1024`, uses IEC binary prefixes (ki, Mi, Gi, ...)\n+        instead of SI decimal prefixes (k, M, G, ...).\n@@\n-        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']\n+        prefixes = (['', 'ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']\n                      if divisor == 1024 else\n-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])\n+                     ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z'])\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo/tqdm/std.py
+```
+
+
+---
+
+<sub>⏱️ 1m 46s</sub>
+
+### ✅ `bash`
+
+**Run targeted tests after fix**
+
+$ docker exec bugbash-24a8248d bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs'
+
+<details>
+<summary>22 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 2 items
+
+tests/tests_tqdm.py::test_format_meter PASSED
+tests/tests_tqdm.py::test_si_format PASSED
+
+============================== slowest durations ===============================
+0.00s call     tests/tests_tqdm.py::test_format_meter
+0.00s setup    tests/tests_tqdm.py::test_format_meter
+0.00s call     tests/tests_tqdm.py::test_si_format
+0.00s setup    tests/tests_tqdm.py::test_si_format
+0.00s teardown tests/tests_tqdm.py::test_format_meter
+0.00s teardown tests/tests_tqdm.py::test_si_format
+============================== 2 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 46s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_gpt-5.4_hjeaklw5/repo && git --no-pager diff -- tqdm/std.py
+
+<details>
+<summary>31 lines</summary>
+
+```diff
+diff --git a/tqdm/std.py b/tqdm/std.py
+index c6df5e4..50ac280 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -372,13 +372,8 @@ class tqdm(Comparable):
+         Formats a number (greater than unity) with SI Order of Magnitude
+         prefixes.
+ 
+-        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+-        instead of SI decimal prefixes (K, M, G, ...) to follow the
+-        IEC 80000-13 standard for binary multiples.
+-
+-        In computing contexts, the kilo prefix is capitalised ('K')
+-        for consistency with other metric prefixes (M, G, T, P, E, Z)
+-        and the JEDEC memory standard (JEDEC 100B.01).
++        When `divisor=1024`, uses IEC binary prefixes (ki, Mi, Gi, ...)
++        instead of SI decimal prefixes (k, M, G, ...).
+ 
+         Parameters
+         ----------
+@@ -395,9 +390,9 @@ class tqdm(Comparable):
+         out  : str
+             Number with Order of Magnitude SI/IEC unit postfix.
+         """
+-        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
++        prefixes = (['', 'ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+                      if divisor == 1024 else
+-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
++                     ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z'])
+         for unit in prefixes:
+             if abs(num) < 999.5:
+                 if abs(num) < 99.95:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### 💬 Copilot
+
+Fixed: `tqdm.std.format_sizeof()` was the source of the regression, where the first SI/IEC prefix had been changed from `k`/`ki` to `K`/`Ki`. I reverted that formatter and its docstring so `unit_scale=True` again preserves the longstanding lowercase kilo prefix behavior.
+
+```diff
+diff --git a/tqdm/std.py b/tqdm/std.py
+index c6df5e4..50ac280 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -372,13 +372,8 @@ class tqdm(Comparable):
+         Formats a number (greater than unity) with SI Order of Magnitude
+         prefixes.
+ 
+-        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+-        instead of SI decimal prefixes (K, M, G, ...) to follow the
+-        IEC 80000-13 standard for binary multiples.
+-
+-        In computing contexts, the kilo prefix is capitalised ('K')
+-        for consistency with other metric prefixes (M, G, T, P, E, Z)
+-        and the JEDEC memory standard (JEDEC 100B.01).
++        When `divisor=1024`, uses IEC binary prefixes (ki, Mi, Gi, ...)
++        instead of SI decimal prefixes (k, M, G, ...).
+ 
+         Parameters
+         ----------
+@@ -395,9 +390,9 @@ class tqdm(Comparable):
+         out  : str
+             Number with Order of Magnitude SI/IEC unit postfix.
+         """
+-        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
++        prefixes = (['', 'ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+                      if divisor == 1024 else
+-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
++                     ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z'])
+         for unit in prefixes:
+             if abs(num) \< 999.5:
+                 if abs(num) \< 99.95:
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
