@@ -372,13 +372,8 @@ class tqdm(Comparable):
         Formats a number (greater than unity) with SI Order of Magnitude
         prefixes.
 
-        When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
-        instead of SI decimal prefixes (K, M, G, ...) to follow the
-        IEC 80000-13 standard for binary multiples.
-
-        In computing contexts, the kilo prefix is capitalised ('K')
-        for consistency with other metric prefixes (M, G, T, P, E, Z)
-        and the JEDEC memory standard (JEDEC 100B.01).
+        When `divisor=1024`, uses IEC binary prefixes (ki, Mi, Gi, ...)
+        instead of SI decimal prefixes (k, M, G, ...).
 
         Parameters
         ----------
@@ -395,9 +390,9 @@ class tqdm(Comparable):
         out  : str
             Number with Order of Magnitude SI/IEC unit postfix.
         """
-        prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+        prefixes = (['', 'ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
                      if divisor == 1024 else
-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+                     ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z'])
         for unit in prefixes:
             if abs(num) < 999.5:
                 if abs(num) < 99.95:
