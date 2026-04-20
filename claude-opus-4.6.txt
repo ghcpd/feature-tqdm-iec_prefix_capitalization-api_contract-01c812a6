@@ -1,0 +1,421 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `5bfa3a5a-0715-432a-bfeb-0195a3beb762`  
+> - **Started:** 4/20/2026, 7:49:24 AM  
+> - **Duration:** 49s  
+> - **Exported:** 4/20/2026, 7:50:13 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_ef75c698.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_ef75c698.txt.**
+
+/tmp/prompt_ef75c698.txt
+
+<details>
+<summary>62 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: tqdm/tqdm
+7. - Local repo: /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo  (read & edit files here)
+8. - Docker container: bugbash-d1f99315  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading tqdm to the latest version, I noticed the progress bar output looks different when displaying large numbers. Specifically, the abbreviation for thousands changed — it used to show a lowercase letter (like "1.23k") and now it shows an uppercase one (like "1.23K").
+12. 
+13. I have a data pipeline that processes millions of records and I use tqdm with unit_scale enabled to get nice human-readable counts. After the upgrade, my downstream monitoring dashboard started throwing parsing errors because it expects the old format. Here's roughly what I'm doing:
+14. 
+15. ```python
+16. from tqdm import tqdm
+17. import time
+18. 
+19. for item in tqdm(range(5000), unit_scale=True):
+20.     time.sleep(0.001)
+21. ```
+22. 
+23. Before the upgrade, this would show something like `5.00k` for the total, and now it shows `5.00K`. The other prefixes (M, G, T) seem unchanged since they were already uppercase.
+24. 
+25. I'm not sure if this was an intentional change or a side effect of something else. Maybe a dependency update changed some locale or encoding behavior? Or maybe it's related to Python version differences — I recently also upgraded from 3.9 to 3.11, so it could be either.
+26. 
+27. This is breaking our automated log parsing that extracts throughput numbers from tqdm output. We match on patterns like `[0-9.]+k` to detect kilo-scale values, and that no longer works.
+28. 
+29. Environment:
+30. - Ubuntu 22.04
+31. - Python 3.11
+32. - tqdm installed via pip
+33. 
+34. Would appreciate knowing if this is intentional so I can update my parsers, or if it's a regression that will be fixed.
+35. 
+36. ## Setup (if needed)
+37. ```bash
+38. docker exec bugbash-d1f99315 bash -c "cd /repo && pip install -e ."
+39. ```
+40. 
+41. ## Testing
+42. Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo are immediately visible
+43. in the container. No sync step is needed.
+44. ```bash
+45. docker exec bugbash-d1f99315 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs"
+46. ```
+47. 
+48. ## Workflow
+49. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo.
+50.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+51. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+52. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo.
+53. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+54.    docker exec bugbash-d1f99315 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs"
+55. 5. **Iterate** until all tests pass.
+56. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo && git diff` to output the final patch.
+57. 
+58. IMPORTANT:
+59. - Only modify files necessary to fix the bug.
+60. - Do NOT refactor or change unrelated code.
+61. - Ensure ALL existing tests still pass.
+62.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm
+
+<details>
+<summary>25 lines</summary>
+
+```
+__init__.py
+__main__.py
+_main.py
+_monitor.py
+_tqdm.py
+_tqdm_gui.py
+_tqdm_notebook.py
+_tqdm_pandas.py
+_utils.py
+asyncio.py
+auto.py
+autonotebook.py
+cli.py
+completion.sh
+contrib
+dask.py
+gui.py
+keras.py
+notebook.py
+rich.py
+std.py
+tk.py
+tqdm.1
+utils.py
+version.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm**
+
+"def.*si.*format|unit_scale|def format_sizeof" (/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm)
+
+<details>
+<summary>40 matches</summary>
+
+```
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/keras.py:86:                    unit_scale=1 / (params('batch_size', 1) or 1))
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/keras.py:91:                self.batch_bar.unit_scale = 1 / (params('batch_size', 1) or 1)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/cli.py:134:        `unit_scale` to True, `unit_divisor` to 1024, and `unit` to 'B'.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/cli.py:289:            tqdm_args.setdefault('unit_scale', True)
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:23:    def __init__(self, unit_scale=False, unit_divisor=1000):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:24:        self.unit_scale = unit_scale
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:32:        if self.unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:48:    def __init__(self, unit="", unit_scale=False, unit_divisor=1000):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:50:        self.unit_scale = unit_scale
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:59:        if self.unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:106:                    unit_scale=d['unit_scale'], unit_divisor=d['unit_divisor']),
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/rich.py:108:                ",", RateColumn(unit=d['unit'], unit_scale=d['unit_scale'],
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/gui.py:79:        if self.unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/tqdm.1:107:\-\-unit\-scale=\f[I]unit_scale\f[R]
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/tqdm.1:147:\f[CR]bar_format\f[R], or specifying \f[CR]unit_scale\f[R].
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/tqdm.1:162:[default: 1000], ignored unless \f[CR]unit_scale\f[R] is True.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/tqdm.1:203:\f[CR]unit_scale\f[R] to True, \f[CR]unit_divisor\f[R] to 1024, and
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:303:    unit_scale  : bool or int or float, optional
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:332:        or similar in `bar_format`, or specifying `unit_scale`.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:341:        [default: 1000], ignored unless `unit_scale` is True.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:370:    def format_sizeof(num, suffix='', divisor=1000):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:478:                     unit_scale=False, rate=None, bar_format=None, postfix=None,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:506:        unit_scale  : bool or int or float, optional
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:534:            [default: 1000], ignored unless `unit_scale` is True.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:550:        if unit_scale and unit_scale not in (True, 1):
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:552:                total *= unit_scale
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:553:            n *= unit_scale
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:555:                rate *= unit_scale  # by default rate = self.avg_dn / self.avg_dt
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:556:            unit_scale = False
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:566:        rate_noinv_fmt = ((format_sizeof(rate) if unit_scale else f'{rate:5.2f}')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:569:            (format_sizeof(inv_rate) if unit_scale else f'{inv_rate:5.2f}')
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:573:        if unit_scale:
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:968:                 ascii=None, disable=False, unit='it', unit_scale=False,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:1075:        self.unit_scale = unit_scale
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:1229:            or similar in `bar_format`, or specifying `unit_scale`.
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:1479:            'ascii': self.ascii, 'unit': self.unit, 'unit_scale': self.unit_scale,
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py:1538:                t.unit_scale = True
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/completion.sh:15:    COMPREPLY=($(compgen -W '--ascii --bar_format --buf_size --bytes --colour --comppath --delay --delim --desc --disable --dynamic_ncols --help --initial --leave --lock_args --log --manpath --maxinterval --mininterval --miniters --ncols --nrows --null --position --postfix --smoothing --tee --total --unit --unit_divisor --unit_scale --update --update_to --version --write_bytes -h -v' -- ${cur}))
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/notebook.py:232:        unit_scale = 1 if self.unit_scale is True else self.unit_scale or 1
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/notebook.py:233:        total = self.total * unit_scale if self.total else self.total
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py (lines 365-410)
+
+<details>
+<summary>46 lines</summary>
+
+```
+365.     monitor_interval = 10  # set to 0 to disable the thread
+366.     monitor = None
+367.     _instances = WeakSet()
+368. 
+369.     @staticmethod
+370.     def format_sizeof(num, suffix='', divisor=1000):
+371.         """
+372.         Formats a number (greater than unity) with SI Order of Magnitude
+373.         prefixes.
+374. 
+375.         When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+376.         instead of SI decimal prefixes (K, M, G, ...) to follow the
+377.         IEC 80000-13 standard for binary multiples.
+378. 
+379.         In computing contexts, the kilo prefix is capitalised ('K')
+380.         for consistency with other metric prefixes (M, G, T, P, E, Z)
+381.         and the JEDEC memory standard (JEDEC 100B.01).
+382. 
+383.         Parameters
+384.         ----------
+385.         num  : float
+386.             Number ( >= 1) to format.
+387.         suffix  : str, optional
+388.             Post-postfix [default: ''].
+389.         divisor  : float, optional
+390.             Divisor between prefixes [default: 1000].
+391.             If 1024, IEC binary prefixes are used automatically.
+392. 
+393.         Returns
+394.         -------
+395.         out  : str
+396.             Number with Order of Magnitude SI/IEC unit postfix.
+397.         """
+398.         prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+399.                      if divisor == 1024 else
+400.                      ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
+401.         for unit in prefixes:
+402.             if abs(num) < 999.5:
+403.                 if abs(num) < 99.95:
+404.                     if abs(num) < 9.995:
+405.                         return f'{num:1.2f}{unit}{suffix}'
+406.                     return f'{num:2.1f}{unit}{suffix}'
+407.                 return f'{num:3.0f}{unit}{suffix}'
+408.             num /= divisor
+409.         return f'{num:3.1f}Yi{suffix}' if divisor == 1024 else f'{num:3.1f}Y{suffix}'
+410.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+Found the issue. In `format_sizeof`, the SI kilo prefix is `'K'` (uppercase) but should be `'k'` (lowercase) per SI standard. Let me fix it.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py
+
+```
+File /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py
+
+```
+File /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo/tqdm/std.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-d1f99315 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_si_format -xvs" 2>&1
+
+<details>
+<summary>22 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 2 items
+
+tests/tests_tqdm.py::test_format_meter PASSED
+tests/tests_tqdm.py::test_si_format PASSED
+
+============================== slowest durations ===============================
+0.00s call     tests/tests_tqdm.py::test_format_meter
+0.00s call     tests/tests_tqdm.py::test_si_format
+0.00s setup    tests/tests_tqdm.py::test_format_meter
+0.00s setup    tests/tests_tqdm.py::test_si_format
+0.00s teardown tests/tests_tqdm.py::test_si_format
+0.00s teardown tests/tests_tqdm.py::test_format_meter
+============================== 2 passed in 0.24s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-tqdm-iec_prefix_capitalization-api_contract-01c812a6_claude-opus-4.6_wsr29kg4/repo && git diff
+
+<details>
+<summary>27 lines</summary>
+
+```diff
+diff --git a/tqdm/std.py b/tqdm/std.py
+index c6df5e4..829ba24 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -373,13 +373,9 @@ class tqdm(Comparable):
+         prefixes.
+ 
+         When `divisor=1024`, uses IEC binary prefixes (Ki, Mi, Gi, ...)
+-        instead of SI decimal prefixes (K, M, G, ...) to follow the
++        instead of SI decimal prefixes (k, M, G, ...) to follow the
+         IEC 80000-13 standard for binary multiples.
+ 
+-        In computing contexts, the kilo prefix is capitalised ('K')
+-        for consistency with other metric prefixes (M, G, T, P, E, Z)
+-        and the JEDEC memory standard (JEDEC 100B.01).
+-
+         Parameters
+         ----------
+         num  : float
+@@ -397,7 +393,7 @@ class tqdm(Comparable):
+         """
+         prefixes = (['', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi']
+                      if divisor == 1024 else
+-                     ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z'])
++                     ['', 'k', 'M', 'G', 'T', 'P', 'E', 'Z'])
+         for unit in prefixes:
+             if abs(num) < 999.5:
+                 if abs(num) < 99.95:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### 💬 Copilot
+
+**Fix:** Changed the SI kilo prefix from uppercase `'K'` back to lowercase `'k'` in `format_sizeof()`. The SI standard uses lowercase `'k'` for kilo (10³), while uppercase `'K'` is only used in IEC binary prefixes (`'Ki'` for 1024). The incorrect JEDEC justification comment was also removed.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
